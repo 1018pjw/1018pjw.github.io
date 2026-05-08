@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서울문화길 — 지역문화 추천 플랫폼</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a18;min-height:100vh}
+.app{max-width:1100px;margin:0 auto;background:#f5f4f0;min-height:100vh}
+.topbar{background:#fff;border-bottom:0.5px solid rgba(0,0,0,0.1);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}
+.logo i{font-size:20px;color:#1D9E75}
+.weather-pill{background:#E6F1FB;color:#0C447C;border-radius:20px;padding:5px 12px;font-size:13px;display:flex;align-items:center;gap:6px;border:0.5px solid #B5D4F4}
+.main{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 53px)}
+.sidebar{background:#fff;border-right:0.5px solid rgba(0,0,0,0.1);padding:16px;position:sticky;top:53px;height:calc(100vh - 53px);overflow-y:auto}
+.sidebar-section{margin-bottom:20px}
+.sidebar-label{font-size:11px;font-weight:500;color:#73726c;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.filter-group{display:flex;flex-wrap:wrap;gap:6px}
+.ftag{border:0.5px solid rgba(0,0,0,0.2);border-radius:20px;padding:4px 11px;font-size:12px;cursor:pointer;color:#73726c;background:#fff;transition:all .15s}
+.ftag.active{background:#E1F5EE;border-color:#5DCAA5;color:#085041}
+.ftag.active.era{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489}
+.ftag.active.weather{background:#E6F1FB;border-color:#85B7EB;color:#0C447C}
+.weather-badge{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.1);margin-bottom:8px;font-size:13px}
+.weather-badge.bad{background:#FAEEDA;border-color:#FAC775;color:#633806}
+.content{padding:16px 20px}
+.view-tabs{display:flex;gap:4px;margin-bottom:16px}
+.vtab{padding:6px 14px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.1);font-size:13px;cursor:pointer;background:#fff;color:#73726c;transition:all .15s}
+.vtab.active{background:#f0efea;color:#1a1a18;border-color:rgba(0,0,0,0.2);font-weight:500}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.place-card{background:#fff;border:0.5px solid rgba(0,0,0,0.1);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.place-card:hover{border-color:rgba(0,0,0,0.25)}
+.place-card.selected{border:2px solid #1D9E75}
+.card-img{height:80px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.card-body{padding:10px 12px}
+.card-name{font-size:13px;font-weight:500;margin-bottom:4px}
+.card-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.era-badge{font-size:11px;padding:2px 7px;border-radius:10px;background:#EEEDFE;color:#3C3489;border:0.5px solid #AFA9EC}
+.type-badge{font-size:11px;padding:2px 7px;border-radius:10px;background:#E1F5EE;color:#085041;border:0.5px solid #5DCAA5}
+.indoor-badge{font-size:11px;padding:2px 7px;border-radius:10px;background:#E6F1FB;color:#0C447C;border:0.5px solid #85B7EB}
+.dist{font-size:11px;color:#888780;margin-top:4px}
+.route-view{display:none}
+.route-view.show{display:block}
+.cards-view.hide{display:none}
+.route-item{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:0.5px solid rgba(0,0,0,0.08)}
+.route-item:last-child{border-bottom:none}
+.route-num{width:28px;height:28px;border-radius:50%;background:#E1F5EE;border:0.5px solid #5DCAA5;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#085041;flex-shrink:0;margin-top:2px}
+.route-info{flex:1}
+.route-name{font-size:14px;font-weight:500}
+.route-sub{font-size:12px;color:#73726c;margin-top:2px}
+.route-tags{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.walk-info{font-size:12px;color:#888780;display:flex;align-items:center;gap:4px;padding:4px 0 4px 40px}
+.detail-panel{background:#fff;border-left:0.5px solid rgba(0,0,0,0.1);padding:16px;display:none;position:sticky;top:53px;height:calc(100vh - 53px);overflow-y:auto}
+.detail-panel.show{display:block}
+.main.with-detail{grid-template-columns:240px 1fr 220px}
+.detail-img{height:100px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px}
+.detail-name{font-size:15px;font-weight:500;margin-bottom:6px}
+.detail-desc{font-size:12px;color:#73726c;line-height:1.6;margin-bottom:12px}
+.detail-row{display:flex;align-items:center;gap:6px;font-size:12px;color:#73726c;margin-bottom:6px}
+.detail-row i{font-size:15px;color:#888780}
+.add-route-btn{width:100%;padding:8px;border-radius:8px;border:0.5px solid #5DCAA5;background:#E1F5EE;color:#085041;font-size:13px;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px}
+.close-detail{float:right;background:none;border:none;cursor:pointer;font-size:18px;color:#73726c;padding:0}
+.map-placeholder{background:#f0efea;border-radius:12px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;border:0.5px solid rgba(0,0,0,0.08)}
+.map-placeholder i{font-size:32px;color:#888780}
+.map-placeholder span{font-size:12px;color:#888780}
+.section-title{font-size:13px;font-weight:500;margin-bottom:10px}
+.no-result{text-align:center;padding:40px 20px;color:#73726c;font-size:14px;grid-column:1/-1}
+.no-result i{font-size:32px;display:block;margin-bottom:8px;color:#888780}
+.chip-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.chip{background:#f0efea;border:0.5px solid rgba(0,0,0,0.1);border-radius:20px;padding:4px 10px;font-size:12px;color:#73726c}
+.info-box{margin-top:12px;padding:10px 12px;background:#f0efea;border-radius:8px;font-size:12px;color:#73726c;display:flex;align-items:center;gap:6px}
+button:focus,input:focus{outline:2px solid #1D9E75;outline-offset:2px}
+@media(max-width:700px){
+  .main,.main.with-detail{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto}
+  .detail-panel{position:static;height:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo"><i class="ti ti-building-arch"></i> 서울문화길</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="weather-pill"><i class="ti ti-cloud"></i> 서울 17° 흐림</div>
+      <div style="font-size:12px;color:#73726c;background:#f0efea;padding:5px 10px;border-radius:20px;border:0.5px solid rgba(0,0,0,0.1)"><i class="ti ti-map-pin" style="font-size:13px;vertical-align:-1px"></i> 종로구</div>
+    </div>
+  </div>
+
+  <div class="main" id="main-layout">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">현재 날씨 추천</div>
+        <div class="weather-badge bad"><i class="ti ti-cloud-rain"></i> 흐림 · 비 예보</div>
+        <div style="font-size:12px;color:#73726c;margin-bottom:8px">실내 장소를 우선 추천합니다</div>
+        <div class="filter-group">
+          <span class="ftag active weather" data-filter="indoor" onclick="toggleFilter(this,'weather')">실내</span>
+          <span class="ftag weather" data-filter="outdoor" onclick="toggleFilter(this,'weather')">실외</span>
+          <span class="ftag weather" data-filter="all-weather" onclick="toggleFilter(this,'weather')">전체</span>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">시대 테마</div>
+        <div class="filter-group">
+          <span class="ftag active era" data-era="전체" onclick="toggleEra(this)">전체</span>
+          <span class="ftag era" data-era="삼국시대" onclick="toggleEra(this)">삼국시대</span>
+          <span class="ftag era" data-era="고려시대" onclick="toggleEra(this)">고려시대</span>
+          <span class="ftag era" data-era="조선시대" onclick="toggleEra(this)">조선시대</span>
+          <span class="ftag era" data-era="일제강점기" onclick="toggleEra(this)">일제강점기</span>
+          <span class="ftag era" data-era="근현대" onclick="toggleEra(this)">근현대</span>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">활동 유형</div>
+        <div class="filter-group">
+          <span class="ftag active" data-type="전체" onclick="toggleType(this)">전체</span>
+          <span class="ftag" data-type="정적" onclick="toggleType(this)">정적 관람</span>
+          <span class="ftag" data-type="동적" onclick="toggleType(this)">동적 탐방</span>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">동선 반경</div>
+        <div style="padding:0 4px">
+          <input type="range" min="1" max="10" value="3" id="radius-slider" oninput="updateRadius(this.value)" style="width:100%;margin-bottom:6px;accent-color:#1D9E75">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#73726c">
+            <span>1km</span><span id="radius-val" style="font-weight:500;color:#1a1a18">3km</span><span>10km</span>
+          </div>
+        </div>
+      </div>
+      <button onclick="buildRoute()" style="width:100%;padding:9px;border-radius:8px;border:0.5px solid #5DCAA5;background:#E1F5EE;color:#085041;font-size:13px;cursor:pointer;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px">
+        <i class="ti ti-route"></i> 동선 자동 생성
+      </button>
+    </div>
+
+    <div class="content" id="main-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="view-tabs">
+          <button class="vtab active" onclick="switchView('cards',this)"><i class="ti ti-layout-grid" style="font-size:14px;vertical-align:-1px;margin-right:4px"></i>장소</button>
+          <button class="vtab" onclick="switchView('route',this)"><i class="ti ti-route" style="font-size:14px;vertical-align:-1px;margin-right:4px"></i>동선</button>
+        </div>
+        <span id="result-count" style="font-size:12px;color:#73726c"></span>
+      </div>
+      <div class="chip-row" id="active-chips"></div>
+      <div class="cards-view" id="cards-view">
+        <div class="cards-grid" id="cards-grid"></div>
+      </div>
+      <div class="route-view" id="route-view">
+        <div class="map-placeholder">
+          <i class="ti ti-map"></i>
+          <span>지도 (Kakao Map API 연동 예정)</span>
+        </div>
+        <div class="section-title">추천 동선 <span id="route-theme-label" style="font-weight:400;color:#73726c"></span></div>
+        <div class="route-list" id="route-list"></div>
+        <div class="info-box">
+          <i class="ti ti-info-circle" style="font-size:15px"></i>
+          총 도보 이동 시간 <strong id="total-walk" style="color:#1a1a18;margin-left:2px">약 35분</strong>&nbsp;·&nbsp;예상 관람 시간 <strong id="total-visit" style="color:#1a1a18">약 3시간</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-panel" id="detail-panel"></div>
+  </div>
+</div>
+
+<script>
+const PLACES=[
+  {id:1,name:'경복궁',era:'조선시대',type:'정적',indoor:false,emoji:'🏯',dist:'0.8km',desc:'조선 왕조 제1 법궁. 근정전·경회루 등 핵심 건물 보유.',hours:'09:00-18:00',addr:'종로구 사직로 161'},
+  {id:2,name:'국립중앙박물관',era:'전체',type:'정적',indoor:true,emoji:'🏛',dist:'2.1km',desc:'선사시대~근현대까지 약 40만 점 유물 전시. 비 오는 날 최적.',hours:'10:00-18:00',addr:'용산구 서빙고로 137'},
+  {id:3,name:'서대문형무소',era:'일제강점기',type:'정적',indoor:true,emoji:'🏚',dist:'1.4km',desc:'일제강점기 독립운동가 수감 시설. 역사 체험 전시관 운영.',hours:'09:30-18:00',addr:'서대문구 통일로 251'},
+  {id:4,name:'창덕궁·후원',era:'조선시대',type:'동적',indoor:false,emoji:'🌿',dist:'1.2km',desc:'유네스코 세계유산. 비공개 후원 가이드 투어 운영.',hours:'09:00-17:30',addr:'종로구 율곡로 99'},
+  {id:5,name:'국립민속박물관',era:'전체',type:'정적',indoor:true,emoji:'🏠',dist:'0.9km',desc:'한국 전통 생활문화 전시. 경복궁 내 위치.',hours:'09:00-18:00',addr:'종로구 삼청로 37'},
+  {id:6,name:'몽촌토성',era:'삼국시대',type:'동적',indoor:false,emoji:'⛰️',dist:'8.2km',desc:'백제 한성기 토성 유적. 올림픽공원 내 위치.',hours:'상시',addr:'송파구 올림픽로 424'},
+  {id:7,name:'수원화성',era:'조선시대',type:'동적',indoor:false,emoji:'🏰',dist:'30km',desc:'정조대왕 축조 성곽. 유네스코 세계유산.',hours:'09:00-18:00',addr:'수원시 장안구 영화동'},
+  {id:8,name:'전쟁기념관',era:'근현대',type:'정적',indoor:true,emoji:'✈️',dist:'2.8km',desc:'한국 근현대 전쟁 역사. 야외 전시물 포함.',hours:'09:30-18:00',addr:'용산구 이태원로 29'},
+  {id:9,name:'한양도성 낙산구간',era:'조선시대',type:'동적',indoor:false,emoji:'🧱',dist:'1.8km',desc:'조선 도성 성곽길. 도심 조망 가능한 트레킹 코스.',hours:'상시',addr:'종로구 낙산길 일대'},
+  {id:10,name:'고려대박물관',era:'고려시대',type:'정적',indoor:true,emoji:'📜',dist:'5.1km',desc:'고려청자·서화 등 고려시대 문화재 소장.',hours:'10:00-17:00',addr:'성북구 안암로 145'},
+];
+
+let selectedEra='전체',selectedType='전체',selectedWeather='indoor',selectedCard=null;
+const routeQueue=[];
+
+function getFiltered(){
+  return PLACES.filter(p=>{
+    const eraOk=selectedEra==='전체'||p.era===selectedEra||p.era==='전체';
+    const typeOk=selectedType==='전체'||p.type===selectedType;
+    const weatherOk=selectedWeather==='all-weather'||(selectedWeather==='indoor'&&p.indoor)||(selectedWeather==='outdoor'&&!p.indoor);
+    return eraOk&&typeOk&&weatherOk;
+  });
+}
+
+function renderCards(){
+  const grid=document.getElementById('cards-grid');
+  const places=getFiltered();
+  document.getElementById('result-count').textContent=places.length+'곳 표시 중';
+  if(!places.length){grid.innerHTML='<div class="no-result"><i class="ti ti-mood-empty"></i>조건에 맞는 장소가 없습니다<br><span style="font-size:12px;margin-top:4px;display:block">필터를 조정해보세요</span></div>';return;}
+  grid.innerHTML=places.map(p=>`
+    <div class="place-card${selectedCard===p.id?' selected':''}" onclick="showDetail(${p.id})">
+      <div class="card-img" style="background:${p.indoor?'#E6F1FB':'#EAF3DE'}">${p.emoji}</div>
+      <div class="card-body">
+        <div class="card-name">${p.name}</div>
+        <div class="card-meta">
+          <span class="era-badge">${p.era}</span>
+          <span class="${p.indoor?'indoor-badge':'type-badge'}">${p.indoor?'실내':'실외'}</span>
+        </div>
+        <div class="dist"><i class="ti ti-map-pin" style="font-size:11px;vertical-align:-1px"></i> ${p.dist}</div>
+      </div>
+    </div>`).join('');
+  renderChips();
+}
+
+function renderChips(){
+  const chips=[];
+  if(selectedEra!=='전체')chips.push(selectedEra);
+  if(selectedType!=='전체')chips.push(selectedType+' 활동');
+  if(selectedWeather==='indoor')chips.push('실내 우선');
+  else if(selectedWeather==='outdoor')chips.push('실외 우선');
+  document.getElementById('active-chips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
+}
+
+function showDetail(id){
+  const p=PLACES.find(x=>x.id===id);
+  selectedCard=id;
+  renderCards();
+  const panel=document.getElementById('detail-panel');
+  const layout=document.getElementById('main-layout');
+  panel.classList.add('show');
+  layout.classList.add('with-detail');
+  panel.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <span style="font-size:13px;font-weight:500">장소 상세</span>
+      <button class="close-detail" onclick="closeDetail()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="detail-img" style="background:${p.indoor?'#E6F1FB':'#EAF3DE'}">${p.emoji}</div>
+    <div class="detail-name">${p.name}</div>
+    <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">
+      <span class="era-badge">${p.era}</span>
+      <span class="${p.indoor?'indoor-badge':'type-badge'}">${p.indoor?'실내':'실외'}</span>
+      <span class="type-badge">${p.type} 활동</span>
+    </div>
+    <div class="detail-desc">${p.desc}</div>
+    <div class="detail-row"><i class="ti ti-clock"></i> ${p.hours}</div>
+    <div class="detail-row"><i class="ti ti-map-pin"></i> ${p.addr}</div>
+    <div class="detail-row"><i class="ti ti-walk"></i> 현 위치에서 ${p.dist}</div>
+    <button class="add-route-btn" onclick="addToRoute(${p.id})"><i class="ti ti-route"></i> 동선에 추가</button>
+    <div id="route-added-msg" style="display:none;margin-top:6px;font-size:12px;color:#085041;text-align:center"><i class="ti ti-check"></i> 동선에 추가됨</div>`;
+}
+
+function closeDetail(){
+  selectedCard=null;
+  document.getElementById('detail-panel').classList.remove('show');
+  document.getElementById('main-layout').classList.remove('with-detail');
+  renderCards();
+}
+
+function addToRoute(id){
+  if(!routeQueue.includes(id))routeQueue.push(id);
+  document.getElementById('route-added-msg').style.display='block';
+  setTimeout(()=>{buildRoute();switchView('route',document.querySelectorAll('.vtab')[1]);},600);
+}
+
+function buildRoute(){
+  const places=routeQueue.length?PLACES.filter(p=>routeQueue.includes(p.id)):getFiltered().slice(0,4);
+  const list=document.getElementById('route-list');
+  document.getElementById('route-theme-label').textContent=selectedEra==='전체'?'':'— '+selectedEra+' 코스';
+  list.innerHTML=places.map((p,i)=>`
+    ${i>0?`<div class="walk-info"><i class="ti ti-walk"></i> 도보 이동 약 ${8+i*3}분</div>`:''}
+    <div class="route-item">
+      <div class="route-num">${i+1}</div>
+      <div class="route-info">
+        <div class="route-name">${p.emoji} ${p.name}</div>
+        <div class="route-sub">${p.addr} · ${p.hours}</div>
+        <div class="route-tags"><span class="era-badge">${p.era}</span><span class="${p.indoor?'indoor-badge':'type-badge'}">${p.indoor?'실내':'실외'}</span></div>
+      </div>
+    </div>`).join('');
+  document.getElementById('total-walk').textContent='약 '+places.length*10+'분';
+  document.getElementById('total-visit').textContent='약 '+Math.round(places.length*45/60*10)/10+'시간';
+}
+
+function switchView(v,btn){
+  document.querySelectorAll('.vtab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('cards-view').classList.toggle('hide',v==='route');
+  document.getElementById('route-view').classList.toggle('show',v==='route');
+  if(v==='route')buildRoute();
+}
+
+function toggleFilter(el,group){
+  document.querySelectorAll('.ftag.'+group).forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  selectedWeather=el.dataset.filter;
+  renderCards();
+}
+
+function toggleEra(el){
+  document.querySelectorAll('.ftag.era').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  selectedEra=el.dataset.era;
+  renderCards();
+}
+
+function toggleType(el){
+  document.querySelectorAll('[data-type]').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  selectedType=el.dataset.type;
+  renderCards();
+}
+
+function updateRadius(v){
+  document.getElementById('radius-val').textContent=v+'km';
+  renderCards();
+}
+
+renderCards();
+buildRoute();
+</script>
+</body>
+</html>
